@@ -212,7 +212,7 @@ stmt		: expr SEMI {$$ = create_stmt(STMT_EXPR, NULL, NULL, $1, NULL, NULL, NULL,
 //  EXPR_NEGATE,
 //  EXPR_BOOL_NOT
 
-//e_expr kind, t_expr *left_expr, t_expr *right_expr,char *var_name, t_expr *next_expr, e_operation o,t_value *v
+//e_expr kind, t_expr *left_expr, t_expr *right_expr, char *var_name, t_expr *next_expr, e_operation o, t_value *v
 expr		: value	{$$ = create_expr(EXPR_VAL, NULL, NULL, NULL, NULL, OP_PLUS, $1)}
 			| expr op expr	{$$ = create_expr(EXPR_OP, $1, $3, NULL, NULL, $2, NULL)}
 			| LOGICAL_NOT expr	{$$ = create_expr(EXPR_UNARY, $2, NULL, NULL, NULL, OP_LOGICAL_NOT, NULL)}
@@ -223,8 +223,8 @@ expr		: value	{$$ = create_expr(EXPR_VAL, NULL, NULL, NULL, NULL, OP_PLUS, $1)}
 			| VAR INC	{$$ = create_expr(EXPR_INC, NULL, NULL, $1, NULL, OP_NOOP, NULL)}
 			| VAR DEC	{$$ = create_expr(EXPR_DEC, NULL, NULL, $1, NULL, OP_NOOP, NULL)}
 			| VAR EQUAL expr	{$$ = create_expr(EXPR_ASMT, $3, NULL, $1, NULL, OP_NOOP, NULL)}
-			| VAR arr_deref	{$$ = create_expr(EXPR_DEREF, NULL, NULL, $1, NULL, OP_NOOP, NULL)}
-			| VAR arr_deref EQUAL expr	{$$ = create_expr(EXPR_DEREF, NULL, NULL, $1, NULL, OP_NOOP, NULL)}
+			| VAR arr_deref	{$$ = create_expr(EXPR_DEREF, NULL, NULL, $1, $2, OP_NOOP, NULL)}
+			| VAR arr_deref EQUAL expr	{$$ = create_expr(EXPR_DEREF, NULL, NULL, $1, $2, OP_NOOP, NULL)}
 			;
 
 // level 4
@@ -267,7 +267,7 @@ type		: INTEG		{$$ = create_type(T_INT, NULL, NULL)}
 			| ARRAY OPEN_SQUARE_BRACKET CLOSE_SQUARE_BRACKET type {$$ = create_type(T_ARRAY, NULL, $4)}
 			;
 
-ptype		: INTEG	{	$$ = create_type(T_INT, NULL, NULL)}
+ptype		: INTEG		{$$ = create_type(T_INT, NULL, NULL)}
 			| BOOL		{$$ = create_type(T_BOOL, NULL , NULL)}
 			| CHAR		{$$ = create_type(T_CHAR, NULL, NULL)}
 			| STRING	{$$ = create_type(T_STRING, NULL, NULL)}
@@ -289,8 +289,8 @@ arr_deref	: OPEN_SQUARE_BRACKET expr CLOSE_SQUARE_BRACKET				{$$ = create_expr(E
 			| OPEN_SQUARE_BRACKET expr CLOSE_SQUARE_BRACKET arr_deref	{$$ = create_expr(EXPR_DEREF, $2, NULL, NULL, $4, OP_NOOP, NULL)}
 
 
-param_input	: expr						{$$ = $1}
-			| expr COMMA param_input	{$1->next = $3; $$ = $1}
+param_input	: expr						{$$ = create_expr(EXPR_FCNT_CALL, $1, NULL, NULL, NULL, OP_NOOP, NULL)}
+			| expr COMMA param_input	{$$ = create_expr(EXPR_FCNT_CALL, $1, NULL, NULL, $3, OP_NOOP, NULL)}
 			;
 
 comma_sep	: expr					{$$ = create_comma_sep_item($1, NULL)}

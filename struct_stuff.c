@@ -6,7 +6,7 @@
 /*   By: qmattor <Quincy_Mattor@student.uml.edu>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/03/22 16:46:06 by qmattor           #+#    #+#             */
-/*   Updated: 2024/03/26 16:38:56 by qmattor          ###   ########.fr       */
+/*   Updated: 2024/03/26 17:38:30 by qmattor          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -117,7 +117,7 @@ t_expr *create_expr(e_expr kind, t_expr *left_expr, t_expr *right_expr,
   tmp->kind = kind;
   tmp->left = left_expr;
   tmp->right = right_expr;
-  tmp->var = (var_name);
+  tmp->var = var_name;
   tmp->next = next_expr;
   tmp->op = o;
   tmp->value = v;
@@ -332,6 +332,7 @@ void print_stmt(t_stmt *stmt, int indent) {
   switch (stmt->kind) {
   case STMT_EXPR:
     print_expr(stmt->expr);
+    printf(";");
     break;
   case STMT_ASMT:
     print_dec(stmt->decl);
@@ -406,7 +407,7 @@ void print_func(t_func *fn) {
   printf(" ( ");
   print_params(fn->params);
   if (fn->is_prototype) {
-    printf(");");
+    printf(" );");
   } else {
     printf(" ) = {\n");
     print_stmt(fn->statements, 1);
@@ -469,6 +470,14 @@ typedef enum {
 } e_expr;
 */
 
+static void print_function_params(t_expr *expr) {
+  if (!expr)
+    return;
+  printf(", ");
+  print_expr(expr->left);
+  print_function_params(expr->next);
+}
+
 void print_expr(t_expr *expr) {
   if (!expr)
     return;
@@ -498,11 +507,17 @@ void print_expr(t_expr *expr) {
     printf("%s++", expr->var);
     break;
   case EXPR_DEC:
-    printf("%s++", expr->var);
+    printf("%s--", expr->var);
     break;
   case EXPR_DEREF:
-    // TODO:
-    printf("not implimented");
+    if (expr->var != NULL) {
+      printf("%s", expr->var);
+      expr = expr->next;
+    }
+    printf("[");
+    print_expr(expr->left);
+    printf("]");
+    print_expr(expr->next);
     break;
   case EXPR_ASMT:
     printf("%s = ", expr->var);
@@ -513,8 +528,14 @@ void print_expr(t_expr *expr) {
     printf("not implimented");
     break;
   case EXPR_FCNT_CALL:
-    // TODO:
-    printf("not implimented");
+    printf("%s(", expr->var);
+    if (expr->next == NULL) {
+      printf(")");
+      break;
+    }
+    print_expr(expr->next->left);
+    print_function_params(expr->next->next);
+    printf(")");
     break;
   case EXPR_AR_DEREF:
     // TODO:

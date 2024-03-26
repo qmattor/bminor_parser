@@ -6,7 +6,6 @@
 	#include "parser.tab.h"
 	#include <stdlib.h>
 	#include "libft/libft.h"
-	// #include "libft/libft.a"
 	void comment();
 %}
 

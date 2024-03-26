@@ -8,5 +8,9 @@ GetLength: function integer ( s: string, i: integer );
 
 GetArea: function integer ( width: integer, height: integer ) =
 {
+	x[5][3][3 + 8];
+	GetLength(a, 4 + 5);
+	GetArea();
+	GetArea(a, b, c, d, e, f, h + I + J + K);
 	return width * height;
 }
