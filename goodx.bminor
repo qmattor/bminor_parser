@@ -1,16 +1,9 @@
-/* Function prototypes are declarations without bodies. */
+/* Try accesssing arrays of various sizes; */
 
-ComputeAscii: function char ( c: char );
+a: array [10] integer = {100,200,300,400,500,600,700,800,900};
+b: array [10] integer;
+c: array [10] array [10] integer;
 
-GetLength: function integer ( s: string, i: integer );
-
-/* Function body has some code in it */
-
-GetArea: function integer ( width: integer, height: integer ) =
-{
-	x[5][3][3 + 8];
-	GetLength(a, 4 + 5);
-	GetArea();
-	GetArea(a, b, c, d, e, f, h + I + J + K);
-	return width * height;
+testfunc: function void () = {
+    b[i] = a[i] * 10;
 }

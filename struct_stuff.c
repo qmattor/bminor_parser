@@ -6,7 +6,7 @@
 /*   By: qmattor <Quincy_Mattor@student.uml.edu>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/03/22 16:46:06 by qmattor           #+#    #+#             */
-/*   Updated: 2024/03/26 17:38:30 by qmattor          ###   ########.fr       */
+/*   Updated: 2024/03/26 19:01:50 by qmattor          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -207,7 +207,8 @@ typedef struct s_value {
 */
 
 t_value *create_value(e_valtype v, char *var_name, char *string_literal,
-                      int int_lit, char boolean, char char_literal) {
+                      int int_lit, char boolean, char char_literal,
+                      t_expr *arr_expr) {
   t_value *tmp = malloc(sizeof(t_value));
   tmp->value_type = v;
   tmp->name = (var_name);
@@ -215,6 +216,7 @@ t_value *create_value(e_valtype v, char *var_name, char *string_literal,
   tmp->int_lit = int_lit;
   tmp->boolean = boolean;
   tmp->char_lit = char_literal;
+  tmp->arr_expr = arr_expr;
   return tmp;
 }
 
@@ -389,10 +391,12 @@ void print_stmt(t_stmt *stmt, int indent) {
     printf(") {\n");
     print_stmt(stmt->body, indent + 1);
     printf("}");
-  default:
-    // error
-    perror("unrecognized kind in stmt");
-    exit(-1);
+  case STMT_FOR_ASMT:
+    break;
+    // default:
+    //   // error
+    //   perror("unrecognized kind in stmt");
+    //   exit(-1);
   }
   printf("\n");
   print_stmt(stmt->next, indent);
@@ -510,22 +514,15 @@ void print_expr(t_expr *expr) {
     printf("%s--", expr->var);
     break;
   case EXPR_DEREF:
-    if (expr->var != NULL) {
-      printf("%s", expr->var);
-      expr = expr->next;
-    }
     printf("[");
     print_expr(expr->left);
     printf("]");
     print_expr(expr->next);
     break;
   case EXPR_ASMT:
-    printf("%s = ", expr->var);
+    print_value(expr->value);
+    printf(" = ");
     print_expr(expr->left);
-    break;
-  case EXPR_DEREF_ASSN:
-    // TODO:
-    printf("not implimented");
     break;
   case EXPR_FCNT_CALL:
     printf("%s(", expr->var);
@@ -538,8 +535,14 @@ void print_expr(t_expr *expr) {
     printf(")");
     break;
   case EXPR_AR_DEREF:
-    // TODO:
-    printf("not implimented");
+    if (expr->var != NULL) {
+      printf("%s", expr->var);
+      expr = expr->next;
+    }
+    printf("[");
+    print_expr(expr->left);
+    printf("]");
+    print_expr(expr->next);
     break;
   }
   return;
@@ -566,6 +569,9 @@ void print_value(t_value *val) {
   case VAL_BOOL:
     printf("%s", val->boolean ? "True" : "False");
     break;
+  case VAL_ARR:
+    printf("%s", val->name);
+    print_expr(val->arr_expr);
   }
 }
 

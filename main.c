@@ -13,8 +13,9 @@ extern t_file *tree;
 int main(void) {
   if (yyparse()) {
     printf("parse failure\n");
-    return -1;
+    return 1;
   } else {
     print_file(tree);
   }
+  return 0;
 }

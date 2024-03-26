@@ -103,7 +103,7 @@ param_dec
 %type <expr>	expr forend param_input arr_deref
 %type <type>	func_type ptype type
 %type <pdec>	param_dec
-%type <value>	value
+%type <value>	value assnable nonassnble
 %type <dec>		decla p_dec
 %type <csep>	comma_sep comma_sep_ar
 %type <alit>	arr_literal
@@ -222,21 +222,25 @@ expr		: value	{$$ = create_expr(EXPR_VAL, NULL, NULL, NULL, NULL, OP_PLUS, $1)}
 			| VAR OPEN_PARENT CLOSE_PARENT	{$$ = create_expr(EXPR_FCNT_CALL, NULL, NULL, $1, NULL, OP_NOOP, NULL)}
 			| VAR INC	{$$ = create_expr(EXPR_INC, NULL, NULL, $1, NULL, OP_NOOP, NULL)}
 			| VAR DEC	{$$ = create_expr(EXPR_DEC, NULL, NULL, $1, NULL, OP_NOOP, NULL)}
-			| VAR EQUAL expr	{$$ = create_expr(EXPR_ASMT, $3, NULL, $1, NULL, OP_NOOP, NULL)}
-			| VAR arr_deref	{$$ = create_expr(EXPR_DEREF, NULL, NULL, $1, $2, OP_NOOP, NULL)}
-			| VAR arr_deref EQUAL expr	{$$ = create_expr(EXPR_DEREF, NULL, NULL, $1, $2, OP_NOOP, NULL)}
+			| assnable EQUAL expr	{$$ = create_expr(EXPR_ASMT, $3, NULL, NULL, NULL, OP_NOOP, $1)}
 			;
 
 // level 4
 //(e_valtype v, char *var_name, char *string_literal, int value, char char_literal, char boolean)
 
-value		: VAR				{$$ = create_value(VAL_VAR, $1, NULL, 0, -1, -1);}
-			| NUMBER			{$$ = create_value(VAL_INT, NULL, NULL, $1, -1, -1);}
-			| CHAR_LITERAL		{$$ = create_value(VAL_CHAR, NULL, NULL, 0, $1, -1);}
-			| TRUE				{$$ = create_value(VAL_BOOL, NULL, NULL, 0, -1, 1);}
-			| FALSE				{$$ = create_value(VAL_BOOL, NULL, NULL, 0, -1, 0);}
-			| STRING_LITERAL	{$$ = create_value(VAL_STR_LIT, NULL, $1, 0, -1, -1);}
+value		: assnable		{$$ = $1}
+			| nonassnble	{$$ = $1}
 			;
+
+assnable	: VAR				{$$ = create_value(VAL_VAR, $1, NULL, 0, -1, -1, NULL);}
+			| VAR arr_deref		{$$ = create_value(VAL_ARR, $1, NULL, 0, -1, -1, $2);}
+			;
+
+nonassnble	: NUMBER			{$$ = create_value(VAL_INT, NULL, NULL, $1, -1, -1, NULL);}
+			| CHAR_LITERAL		{$$ = create_value(VAL_CHAR, NULL, NULL, 0, $1, -1, NULL);}
+			| TRUE				{$$ = create_value(VAL_BOOL, NULL, NULL, 0, -1, 1, NULL);}
+			| FALSE				{$$ = create_value(VAL_BOOL, NULL, NULL, 0, -1, 0, NULL);}
+			| STRING_LITERAL	{$$ = create_value(VAL_STR_LIT, NULL, $1, 0, -1, -1, NULL);}
 
 op			: PLUS			{$$ = OP_PLUS}
 			| MINUS			{$$ = OP_MINUS}

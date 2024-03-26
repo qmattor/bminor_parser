@@ -6,7 +6,7 @@
 /*   By: qmattor <Quincy_Mattor@student.uml.edu>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/03/22 10:57:08 by qmattor           #+#    #+#             */
-/*   Updated: 2024/03/26 17:19:51 by qmattor          ###   ########.fr       */
+/*   Updated: 2024/03/26 19:02:22 by qmattor          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -30,7 +30,14 @@ typedef enum {
   T_VOID
 } e_type;
 
-typedef enum { VAL_VAR, VAL_STR_LIT, VAL_INT, VAL_BOOL, VAL_CHAR } e_valtype;
+typedef enum {
+  VAL_VAR,
+  VAL_STR_LIT,
+  VAL_INT,
+  VAL_BOOL,
+  VAL_CHAR,
+  VAL_ARR
+} e_valtype;
 
 typedef enum {
   STMT_COMMENT,
@@ -74,11 +81,10 @@ typedef enum {
   EXPR_DEC,
   EXPR_DEREF,
   EXPR_ASMT,
-  EXPR_DEREF_ASSN,
   EXPR_FCNT_CALL,
   EXPR_AR_DEREF
 } e_expr;
-
+struct s_expr;
 typedef struct s_value {
   e_valtype value_type;
   char *name;
@@ -86,6 +92,7 @@ typedef struct s_value {
   int int_lit;
   char boolean;
   char char_lit;
+  struct s_expr *arr_expr;
 } t_value;
 
 // for function calls, we're not using comma sep, even though they are
