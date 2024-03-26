@@ -1,0 +1,6 @@
+lex.yy.c
+parser.out
+parser.tab.c
+parser.tab.h
+libft/*.o
+libft/*.a

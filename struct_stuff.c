@@ -6,7 +6,7 @@
 /*   By: qmattor <Quincy_Mattor@student.uml.edu>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/03/22 16:46:06 by qmattor           #+#    #+#             */
-/*   Updated: 2024/03/26 12:34:38 by qmattor          ###   ########.fr       */
+/*   Updated: 2024/03/26 12:55:13 by qmattor          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -24,7 +24,6 @@ typedef struct s_type {
 */
 
 t_type *create_type(e_type t, t_expr *arr, t_type *ne) {
-  printf("creating type object\n");
   t_type *tmp = malloc(sizeof(t_type));
   tmp->array_expr = arr;
   tmp->t = t;
@@ -41,7 +40,6 @@ typedef struct s_param_dec {
 */
 
 t_param_dec *create_param_dec(t_dec *d, t_param_dec *n) {
-  printf("creating param_dec object\n");
   t_param_dec *tmp = malloc(sizeof(t_param_dec));
   tmp->dec = d;
   tmp->next = n;
@@ -57,7 +55,6 @@ typedef struct s_file {
 } t_file;
 */
 t_file *create_file(t_func *f, t_global *g, char *c, t_file *n) {
-  printf("creating file object\n");
   t_file *tmp = malloc(sizeof(t_file));
   tmp->func = f;
   tmp->global = g;
@@ -77,7 +74,6 @@ typedef struct s_func {
 
 t_func *create_func(t_type *t, char *name, t_param_dec *p, t_stmt *stmts,
                     char is_ptype) {
-  printf("creating func object\n");
   t_func *tmp = malloc(sizeof(t_func));
   tmp->name = name;
   tmp->is_prototype = is_ptype;
@@ -96,7 +92,6 @@ typedef struct s_global {
 */
 
 t_global *create_global(t_dec *d, t_expr *e, t_array_literal *al) {
-  printf("creating global object\n");
   t_global *tmp = malloc(sizeof(t_global));
   tmp->dec = d;
   tmp->expr = e;
@@ -119,7 +114,6 @@ typedef struct s_expr {
 t_expr *create_expr(e_expr kind, t_expr *left_expr, t_expr *right_expr,
                     char *var_name, t_expr *next_expr, e_operation o,
                     t_value *v) {
-  printf("creating expr object\n");
   t_expr *tmp = malloc(sizeof(t_expr));
   tmp->kind = kind;
   tmp->left = left_expr;
@@ -148,7 +142,6 @@ typedef struct s_stmt {
 
 t_stmt *create_stmt(e_stmt k, t_dec *d, t_stmt *ie, t_expr *e, t_comma_sep *p,
                     t_expr *ne, t_stmt *b, t_stmt *eb, t_stmt *n) {
-  printf("creating stmt object\n");
   t_stmt *tmp = malloc(sizeof(t_stmt));
   tmp->kind = k;
   tmp->decl = d;
@@ -170,7 +163,6 @@ typedef struct s_comma_sep {
 */
 
 t_comma_sep *create_comma_sep_item(t_expr *item, t_comma_sep *next) {
-  printf("creating comma_sep object\n");
   t_comma_sep *tmp = malloc(sizeof(t_comma_sep));
   tmp->item = item;
   tmp->next = next;
@@ -184,7 +176,6 @@ typedef struct s_array_literal {
 } t_array_literal;
 */
 t_array_literal *create_arr_lit(t_expr *item, t_array_literal *next) {
-  printf("creating arr_lit object\n");
   t_array_literal *tmp = malloc(sizeof(t_array_literal));
   tmp->item = item;
   tmp->next = next;
@@ -199,7 +190,6 @@ typedef struct s_dec {
 } t_dec;
 */
 t_dec *create_dec(t_type *t, char *vname) {
-  printf("creating dec object\n");
   t_dec *tmp = malloc(sizeof(tmp));
   tmp->type = t;
   tmp->var_name = vname;
@@ -219,7 +209,6 @@ typedef struct s_value {
 
 t_value *create_value(e_valtype v, char *var_name, char *string_literal,
                       int int_lit, char boolean, char char_literal) {
-  printf("creating value object\n");
   t_value *tmp = malloc(sizeof(t_value));
   tmp->value_type = v;
   tmp->name = var_name;
