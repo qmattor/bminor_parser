@@ -6,7 +6,7 @@
 /*   By: qmattor <Quincy_Mattor@student.uml.edu>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/03/22 11:25:34 by qmattor           #+#    #+#             */
-/*   Updated: 2024/03/26 15:46:57 by qmattor          ###   ########.fr       */
+/*   Updated: 2024/03/26 16:33:39 by qmattor          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -44,8 +44,9 @@ void print_expr(t_expr *expr);
 void print_param_dec(t_param_dec *pdec);
 void print_stmt(t_stmt *stmt, int indent);
 // void print_print_args(t_print_args *pargs, size_t indent);
-void print_value(t_value *val, int indent);
+void print_value(t_value *val);
 void print_comma_sep(t_comma_sep *cs);
+void print_op(e_operation op);
 
 t_stmt *last_ele(t_stmt *ele);
 #endif

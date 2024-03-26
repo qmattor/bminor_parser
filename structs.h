@@ -6,7 +6,7 @@
 /*   By: qmattor <Quincy_Mattor@student.uml.edu>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/03/22 10:57:08 by qmattor           #+#    #+#             */
-/*   Updated: 2024/03/26 11:31:14 by qmattor          ###   ########.fr       */
+/*   Updated: 2024/03/26 16:05:06 by qmattor          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -66,7 +66,6 @@ typedef enum {
 } e_operation;
 
 typedef enum {
-  EXPR_VAR,
   EXPR_VAL,
   EXPR_OP,
   EXPR_UNARY,

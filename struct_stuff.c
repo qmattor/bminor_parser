@@ -6,7 +6,7 @@
 /*   By: qmattor <Quincy_Mattor@student.uml.edu>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/03/22 16:46:06 by qmattor           #+#    #+#             */
-/*   Updated: 2024/03/26 16:01:11 by qmattor          ###   ########.fr       */
+/*   Updated: 2024/03/26 16:38:56 by qmattor          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -453,6 +453,173 @@ void print_file(t_file *fl) {
   print_file(fl->next);
 }
 
-void print_expr(t_expr *expr) { printf("expr"); }
+/*
+typedef enum {
+  EXPR_VAL,
+  EXPR_OP,
+  EXPR_UNARY,
+  EXPR_PARENT,
+  EXPR_INC,
+  EXPR_DEC,
+  EXPR_DEREF,
+  EXPR_ASMT,
+  EXPR_DEREF_ASSN,
+  EXPR_FCNT_CALL,
+  EXPR_AR_DEREF
+} e_expr;
+*/
+
+void print_expr(t_expr *expr) {
+  if (!expr)
+    return;
+  switch (expr->kind) {
+  case EXPR_VAL:
+    print_value(expr->value);
+    break;
+  case EXPR_OP:
+    print_expr(expr->left);
+    printf(" ");
+    print_op(expr->op);
+    printf(" ");
+    print_expr(expr->right);
+    break;
+  case EXPR_UNARY:
+    print_op(expr->op);
+    print_expr(expr->left);
+    break;
+  case EXPR_PARENT:
+    printf("(");
+    print_expr(expr->left);
+    printf(")");
+    break;
+  // these have to be variables sine we don't nonassignables to be incrimented
+  // ex: 5++ is a no no
+  case EXPR_INC:
+    printf("%s++", expr->var);
+    break;
+  case EXPR_DEC:
+    printf("%s++", expr->var);
+    break;
+  case EXPR_DEREF:
+    // TODO:
+    printf("not implimented");
+    break;
+  case EXPR_ASMT:
+    printf("%s = ", expr->var);
+    print_expr(expr->left);
+    break;
+  case EXPR_DEREF_ASSN:
+    // TODO:
+    printf("not implimented");
+    break;
+  case EXPR_FCNT_CALL:
+    // TODO:
+    printf("not implimented");
+    break;
+  case EXPR_AR_DEREF:
+    // TODO:
+    printf("not implimented");
+    break;
+  }
+  return;
+}
+
+//  VAL_VAR, VAL_STR_LIT, VAL_INT, VAL_BOOL, VAL_CHAR
+
+void print_value(t_value *val) {
+  if (!val)
+    return;
+  switch (val->value_type) {
+  case VAL_VAR:
+    printf("%s", val->name);
+    break;
+  case VAL_STR_LIT:
+    printf("%s", val->str_lit);
+    break;
+  case VAL_INT:
+    printf("%i", val->int_lit);
+    break;
+  case VAL_CHAR:
+    printf("%c", val->char_lit);
+    break;
+  case VAL_BOOL:
+    printf("%s", val->boolean ? "True" : "False");
+    break;
+  }
+}
+
+/*
+typedef enum {
+  OP_NOOP,
+  OP_PLUS,
+  OP_MINUS,
+  OP_MULT,
+  OP_DIV,
+  OP_MOD,
+  OP_EQUALEQUAL,
+  OP_NEQUAL,
+  OP_GT,
+  OP_GTEQUAL,
+  OP_LT,
+  OP_LTEQUAL,
+  OP_LOGICAL_AND,
+  OP_LOGICAL_OR,
+  OP_EXP,
+  OP_LOGICAL_NOT
+} e_operation;
+*/
+void print_op(e_operation op) {
+  switch (op) {
+  case OP_NOOP:
+    printf("invalid operation encountered, exiting");
+    exit(-1);
+    break;
+  case OP_PLUS:
+    printf("+");
+    break;
+  case OP_MINUS:
+    printf("-");
+    break;
+  case OP_MULT:
+    printf("*");
+    break;
+  case OP_DIV:
+    printf("/");
+    break;
+  case OP_MOD:
+    printf("%%");
+    break;
+  case OP_EQUALEQUAL:
+    printf("==");
+    break;
+  case OP_NEQUAL:
+    printf("!=");
+    break;
+  case OP_GT:
+    printf(">");
+    break;
+  case OP_GTEQUAL:
+    printf(">=");
+    break;
+  case OP_LT:
+    printf("<");
+    break;
+  case OP_LTEQUAL:
+    printf("<=");
+    break;
+  case OP_LOGICAL_AND:
+    printf("&&");
+    break;
+  case OP_LOGICAL_OR:
+    printf("||");
+    break;
+  case OP_EXP:
+    printf("^");
+    break;
+  case OP_LOGICAL_NOT:
+    printf("!");
+    break;
+  }
+}
 
 #pragma endregion
