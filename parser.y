@@ -10,6 +10,7 @@
 	#include<stdarg.h>
 	#include "structs.h"
 	#include "struct_func_decs.h"
+	#include "libft/libft.h"
 
 
 	extern char *yytext;
@@ -122,12 +123,12 @@ param_dec
 
 start		: file { tree = $1}
 
-file		: func													{$$ = create_file($1, NULL, NULL, NULL)};
-			| func file												{$$ = create_file($1, NULL, NULL, $2)};
-			| COMMENT												{$$ = create_file(NULL, NULL, $1, NULL)};
-			| COMMENT file											{$$ = create_file(NULL, NULL, $1, $2)};
-			| globals												{$$ = create_file(NULL, $1, NULL, NULL)};
-			| globals file											{$$ = create_file(NULL, $1, NULL, $2)};
+file		: func													{$$ = create_file($1, NULL, NULL, NULL)}
+			| func file												{$$ = create_file($1, NULL, NULL, $2)}
+			| COMMENT												{$$ = create_file(NULL, NULL, $1, NULL);}
+			| COMMENT file											{$$ = create_file(NULL, NULL, $1, $2);}
+			| globals												{$$ = create_file(NULL, $1, NULL, NULL)}
+			| globals file											{$$ = create_file(NULL, $1, NULL, $2)}
 			;
 
 
@@ -137,7 +138,7 @@ globals		: decla EQUAL arr_literal SEMI							{$$ = create_global($1,  NULL, $3)
 			| decla SEMI											{$$ = create_global($1, NULL, NULL)}
 			;
 
-//t_func *cretae_func(t_ftype t, t_param_dec *p, t_stmt *stmts);
+//t_type *t, char *name, t_param_dec *p, t_stmt *stmts, char is_ptype
 func		: VAR COLON FUNC func_type OPEN_PARENT param_dec CLOSE_PARENT EQUAL OPEN_BRACKET multi_stmt CLOSE_BRACKET
 			{$$ = create_func($4, $1, $6, $10, 0)}
 			| VAR COLON FUNC func_type OPEN_PARENT CLOSE_PARENT SEMI
@@ -274,7 +275,7 @@ ptype		: INTEG	{	$$ = create_type(T_INT, NULL, NULL)}
 			| ARRAY OPEN_SQUARE_BRACKET CLOSE_SQUARE_BRACKET ptype {$$ = create_type(T_ARRAY, NULL, $4)}
 			;
 
-p_dec		: VAR COLON ptype {$$ = create_dec($3, NULL)};
+p_dec		: VAR COLON ptype {$$ = create_dec($3, $1)};
 
 param_dec	: p_dec					{$$ = create_param_dec($1, NULL)}
 			| p_dec COMMA param_dec	{$$ = create_param_dec($1, $3)}

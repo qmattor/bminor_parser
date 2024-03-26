@@ -6,7 +6,7 @@
 /*   By: qmattor <Quincy_Mattor@student.uml.edu>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/03/22 16:46:06 by qmattor           #+#    #+#             */
-/*   Updated: 2024/03/26 12:55:13 by qmattor          ###   ########.fr       */
+/*   Updated: 2024/03/26 16:01:11 by qmattor          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -34,7 +34,6 @@ t_type *create_type(e_type t, t_expr *arr, t_type *ne) {
 /*
 typedef struct s_param_dec {
   t_type type;
-  char *name;
   struct s_param_dec *next;
 } t_param_dec;
 */
@@ -75,7 +74,7 @@ typedef struct s_func {
 t_func *create_func(t_type *t, char *name, t_param_dec *p, t_stmt *stmts,
                     char is_ptype) {
   t_func *tmp = malloc(sizeof(t_func));
-  tmp->name = name;
+  tmp->name = (name);
   tmp->is_prototype = is_ptype;
   tmp->type = t;
   tmp->params = p;
@@ -118,7 +117,7 @@ t_expr *create_expr(e_expr kind, t_expr *left_expr, t_expr *right_expr,
   tmp->kind = kind;
   tmp->left = left_expr;
   tmp->right = right_expr;
-  tmp->var = ft_strdup(var_name);
+  tmp->var = (var_name);
   tmp->next = next_expr;
   tmp->op = o;
   tmp->value = v;
@@ -192,7 +191,7 @@ typedef struct s_dec {
 t_dec *create_dec(t_type *t, char *vname) {
   t_dec *tmp = malloc(sizeof(tmp));
   tmp->type = t;
-  tmp->var_name = vname;
+  tmp->var_name = (vname);
   return tmp;
 }
 
@@ -211,8 +210,8 @@ t_value *create_value(e_valtype v, char *var_name, char *string_literal,
                       int int_lit, char boolean, char char_literal) {
   t_value *tmp = malloc(sizeof(t_value));
   tmp->value_type = v;
-  tmp->name = var_name;
-  tmp->str_lit = string_literal;
+  tmp->name = (var_name);
+  tmp->str_lit = (string_literal);
   tmp->int_lit = int_lit;
   tmp->boolean = boolean;
   tmp->char_lit = char_literal;
@@ -248,7 +247,7 @@ void print_indentation(int indent) {
 
 void print_comment(char *comment, int indent) {
   print_indentation(indent);
-  printf("/*\n%s\n*/", comment);
+  printf("%s", comment);
 }
 
 void print_comma_sep(t_comma_sep *cs) {
@@ -404,10 +403,8 @@ void print_func(t_func *fn) {
 
   printf("%s: function ", fn->name);
   print_type(fn->type);
-
   printf(" ( ");
   print_params(fn->params);
-
   if (fn->is_prototype) {
     printf(");");
   } else {
@@ -445,21 +442,17 @@ void print_global(t_global *gl) {
 void print_file(t_file *fl) {
   if (fl == NULL)
     return;
-
-  if (fl->func != NULL)
+  if (fl->func != NULL) {
     print_func(fl->func);
-  else if (fl->global != NULL)
+  } else if (fl->global != NULL) {
     print_global(fl->global);
-  else if (fl->comment != NULL)
+  } else if (fl->comment != NULL) {
     print_comment(fl->comment, 0);
-
+  }
   printf("\n");
-
   print_file(fl->next);
 }
 
-void print_expr(t_expr *expr) {}
-// void print_comma_sep(t_comma_sep *comma) {}
-// void print_type
+void print_expr(t_expr *expr) { printf("expr"); }
 
 #pragma endregion
