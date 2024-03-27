@@ -161,9 +161,9 @@ func		: VAR COLON FUNC func_type OPEN_PARENT param_dec CLOSE_PARENT EQUAL OPEN_B
 multi_stmt	: stmt
 			{$$ = $1}
 			| COMMENT
-			{$$ = create_stmt(STMT_COMMENT, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL)}
+			{$$ = create_stmt(STMT_COMMENT, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, $1)}
 			| COMMENT multi_stmt
-			{$$ = create_stmt(STMT_COMMENT, NULL, NULL, NULL, NULL, NULL, NULL, NULL, $2)}
+			{$$ = create_stmt(STMT_COMMENT, NULL, NULL, NULL, NULL, NULL, NULL, NULL, $2, $1)}
 			| multi_stmt multi_stmt
 			{last_ele($1)->next = $2; $$ = $1 }
 			| OPEN_BRACKET multi_stmt CLOSE_BRACKET
@@ -179,20 +179,18 @@ b_stmt		: OPEN_BRACKET multi_stmt CLOSE_BRACKET
 			;
 
 
-//e_stmt k, t_dec *d, t_expr *ie, t_expr *e, t_comma_sep *p,t_expr *ne, t_stmt *b, t_stmt *eb, t_stmt *n
-stmt		: expr SEMI {$$ = create_stmt(STMT_EXPR, NULL, NULL, $1, NULL, NULL, NULL, NULL, NULL);}
-			| COMMENT stmt {$$ = $2}
-			| stmt COMMENT {$$ = $1}
-			| decla SEMI {$$ = create_stmt(STMT_DECL, $1, NULL, NULL, NULL, NULL, NULL, NULL, NULL)}
-			| decla EQUAL expr SEMI {$$ = create_stmt(STMT_ASMT, $1, NULL, $3, NULL, NULL, NULL, NULL, NULL)}
-			| PRINT SEMI {$$ = create_stmt(STMT_PRINT, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL)}
-			| PRINT comma_sep SEMI {$$ = create_stmt(STMT_PRINT, NULL, NULL, NULL, $2, NULL, NULL, NULL, NULL)}
-			| RETN expr SEMI {$$ = create_stmt(STMT_RETURN, NULL, NULL, $2, NULL, NULL, NULL, NULL, NULL)}
-			| IF OPEN_PARENT expr CLOSE_PARENT b_stmt {$$ = create_stmt(STMT_IF_ELSE, NULL, NULL, $3, NULL, NULL, $5, NULL, NULL)}
-			| IF OPEN_PARENT expr CLOSE_PARENT b_stmt ELSE b_stmt {$$ = create_stmt(STMT_IF_ELSE, NULL, NULL, $3, NULL, NULL, $5, $7, NULL)}
-			| WHILE OPEN_PARENT expr CLOSE_PARENT b_stmt {$$ = create_stmt(STMT_WHILE, NULL, NULL, $3, NULL, NULL, $5, NULL, NULL)}
-			| FOR OPEN_PARENT forasmt expr SEMI forend CLOSE_PARENT b_stmt {$$ = create_stmt(STMT_FOR, NULL, $3, $4, NULL, $6, $8, NULL, NULL)}
-			| FOR OPEN_PARENT forasmt SEMI forend CLOSE_PARENT b_stmt {$$ = create_stmt(STMT_FOR, NULL, $3, NULL, NULL, $5, $7, NULL, NULL)}
+//(e_stmt k, t_dec *d, t_stmt *ie, t_expr *e, t_comma_sep *p, t_expr *ne, t_stmt *b, t_stmt *eb, t_stmt *n, char *c)
+stmt		: expr SEMI {$$ = create_stmt(STMT_EXPR, NULL, NULL, $1, NULL, NULL, NULL, NULL, NULL, NULL);}
+			| decla SEMI {$$ = create_stmt(STMT_DECL, $1, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL)}
+			| decla EQUAL expr SEMI {$$ = create_stmt(STMT_ASMT, $1, NULL, $3, NULL, NULL, NULL, NULL, NULL, NULL)}
+			| PRINT SEMI {$$ = create_stmt(STMT_PRINT, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL)}
+			| PRINT comma_sep SEMI {$$ = create_stmt(STMT_PRINT, NULL, NULL, NULL, $2, NULL, NULL, NULL, NULL, NULL)}
+			| RETN expr SEMI {$$ = create_stmt(STMT_RETURN, NULL, NULL, $2, NULL, NULL, NULL, NULL, NULL, NULL)}
+			| IF OPEN_PARENT expr CLOSE_PARENT b_stmt {$$ = create_stmt(STMT_IF_ELSE, NULL, NULL, $3, NULL, NULL, $5, NULL, NULL, NULL)}
+			| IF OPEN_PARENT expr CLOSE_PARENT b_stmt ELSE b_stmt {$$ = create_stmt(STMT_IF_ELSE, NULL, NULL, $3, NULL, NULL, $5, $7, NULL, NULL)}
+			| WHILE OPEN_PARENT expr CLOSE_PARENT b_stmt {$$ = create_stmt(STMT_WHILE, NULL, NULL, $3, NULL, NULL, $5, NULL, NULL, NULL)}
+			| FOR OPEN_PARENT forasmt expr SEMI forend CLOSE_PARENT b_stmt {$$ = create_stmt(STMT_FOR, NULL, $3, $4, NULL, $6, $8, NULL, NULL, NULL)}
+			| FOR OPEN_PARENT forasmt SEMI forend CLOSE_PARENT b_stmt {$$ = create_stmt(STMT_FOR, NULL, $3, NULL, NULL, $5, $7, NULL, NULL, NULL)}
 			;
 
 
@@ -318,8 +316,8 @@ decla		: VAR COLON type	{$$ = create_dec($3, $1)}
 // for stmt doesn't hold a var, which is a problem
 //e_expr kind, t_expr *left_expr, t_expr *right_expr,char *var_name, t_expr *next_expr, e_operation o,t_value *v
 forasmt		: SEMI								{$$ = NULL}
-			| VAR EQUAL expr SEMI				{$$ = create_stmt(STMT_FOR_ASMT, NULL, NULL, $3, NULL, create_expr(EXPR_VAL, NULL, NULL, $1, NULL, OP_NOOP, NULL), NULL, NULL, NULL)}
-			| decla EQUAL expr SEMI				{$$ = create_stmt(STMT_FOR_ASMT, $1, NULL, $3, NULL, NULL, NULL, NULL, NULL)}
+			| VAR EQUAL expr SEMI				{$$ = create_stmt(STMT_FOR_ASMT, NULL, NULL, $3, NULL, create_expr(EXPR_VAL, NULL, NULL, $1, NULL, OP_NOOP, NULL), NULL, NULL, NULL, NULL)}
+			| decla EQUAL expr SEMI				{$$ = create_stmt(STMT_FOR_ASMT, $1, NULL, $3, NULL, NULL, NULL, NULL, NULL, NULL)}
 			;
 //e_expr kind, t_expr *left_expr, t_expr *right_expr, char *var_name, t_expr *next_expr, e_operation o, t_value *v
 forend		:	{$$ = NULL}

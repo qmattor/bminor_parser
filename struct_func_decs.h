@@ -6,7 +6,7 @@
 /*   By: qmattor <Quincy_Mattor@student.uml.edu>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/03/22 11:25:34 by qmattor           #+#    #+#             */
-/*   Updated: 2024/03/26 18:53:09 by qmattor          ###   ########.fr       */
+/*   Updated: 2024/03/26 20:06:40 by qmattor          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -28,7 +28,7 @@ t_expr *create_expr(e_expr kind, t_expr *left_expr, t_expr *right_expr,
                     t_value *v);
 t_param_dec *create_param_dec(t_dec *d, t_param_dec *n);
 t_stmt *create_stmt(e_stmt k, t_dec *d, t_stmt *ie, t_expr *e, t_comma_sep *p,
-                    t_expr *ne, t_stmt *b, t_stmt *eb, t_stmt *n);
+                    t_expr *ne, t_stmt *b, t_stmt *eb, t_stmt *n, char *c);
 t_value *create_value(e_valtype v, char *var_name, char *string_literal,
                       int int_lit, char char_literal, char boolean,
                       t_expr *arr_expr);

@@ -6,7 +6,7 @@
 /*   By: qmattor <Quincy_Mattor@student.uml.edu>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/03/22 16:46:06 by qmattor           #+#    #+#             */
-/*   Updated: 2024/03/26 19:01:50 by qmattor          ###   ########.fr       */
+/*   Updated: 2024/03/26 20:16:00 by qmattor          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -140,7 +140,7 @@ typedef struct s_stmt {
 */
 
 t_stmt *create_stmt(e_stmt k, t_dec *d, t_stmt *ie, t_expr *e, t_comma_sep *p,
-                    t_expr *ne, t_stmt *b, t_stmt *eb, t_stmt *n) {
+                    t_expr *ne, t_stmt *b, t_stmt *eb, t_stmt *n, char *c) {
   t_stmt *tmp = malloc(sizeof(t_stmt));
   tmp->kind = k;
   tmp->decl = d;
@@ -151,6 +151,7 @@ t_stmt *create_stmt(e_stmt k, t_dec *d, t_stmt *ie, t_expr *e, t_comma_sep *p,
   tmp->body = b;
   tmp->else_body = eb;
   tmp->next = n;
+  tmp->comment_text = c;
   return tmp;
 }
 
@@ -330,6 +331,7 @@ void print_stmt(t_stmt *stmt, int indent) {
     }
     return;
   }
+  // printf("printing stmt\n\n");
   print_indentation(indent);
   switch (stmt->kind) {
   case STMT_EXPR:
@@ -346,7 +348,7 @@ void print_stmt(t_stmt *stmt, int indent) {
     printf(";");
     break;
   case STMT_COMMENT:
-    printf("/* %s */", stmt->comment_text);
+    printf("%s", stmt->comment_text);
     break;
   case STMT_RETURN:
     printf("return ");
@@ -363,15 +365,19 @@ void print_stmt(t_stmt *stmt, int indent) {
     print_expr(stmt->expr);
     printf(") {\n");
     print_stmt(stmt->body, indent + 1);
+    print_indentation(indent);
     printf("}");
     if (stmt->else_body != NULL) {
-      printf("else {\n");
+      printf(" else {\n");
       print_stmt(stmt->else_body, indent + 1);
+      print_indentation(indent);
       printf("}\n");
     }
+    break;
   case STMT_BLOCK:
     printf("{\n");
     print_stmt(stmt->body, indent + 1);
+    print_indentation(indent);
     printf("}");
     break;
   case STMT_WHILE:
@@ -379,6 +385,7 @@ void print_stmt(t_stmt *stmt, int indent) {
     print_expr(stmt->expr);
     printf(") {\n");
     print_stmt(stmt->body, indent + 1);
+    print_indentation(indent);
     printf("}");
     break;
   case STMT_FOR:
@@ -390,6 +397,7 @@ void print_stmt(t_stmt *stmt, int indent) {
     print_expr(stmt->next_expr);
     printf(") {\n");
     print_stmt(stmt->body, indent + 1);
+    print_indentation(indent);
     printf("}");
   case STMT_FOR_ASMT:
     break;
@@ -399,6 +407,7 @@ void print_stmt(t_stmt *stmt, int indent) {
     //   exit(-1);
   }
   printf("\n");
+  // printf("end stmt\n\n");
   print_stmt(stmt->next, indent);
 }
 
