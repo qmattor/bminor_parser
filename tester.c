@@ -1,5 +1,3 @@
-// Copyright 2024 © Quincy Mattor and Christopher Jimenez. ALL RIGHTS RESERVED
-
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
