@@ -1,3 +1,5 @@
+# Copyright 2024 © Quincy Mattor and Christopher Jimenez. ALL RIGHTS RESERVED
+
 all: parser.tab.c lex.yy.c struct_stuff.c
 	make -C libft
 	gcc -o parser.out main.c $^ libft/libft.a
