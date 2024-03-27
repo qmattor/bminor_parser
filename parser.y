@@ -36,7 +36,6 @@
 	t_value *value;
 	t_dec *dec;
 	t_comma_sep *csep;
-	t_array_literal *alit;
 }
 
 
@@ -105,8 +104,7 @@ param_dec
 %type <pdec>	param_dec
 %type <value>	value assnable nonassnble
 %type <dec>		decla p_dec
-%type <csep>	comma_sep comma_sep_ar
-%type <alit>	arr_literal
+%type <csep>	comma_sep arr_literal
 %type <op>		op
 
 
@@ -133,16 +131,15 @@ file		: func													{$$ = create_file($1, NULL, NULL, NULL)}
 
 
 //level 1
-globals		: decla EQUAL arr_literal SEMI							{$$ = create_global($1,  NULL, $3)}
-			| decla EQUAL expr SEMI									{$$ = create_global($1, $3, NULL)}
-			| decla SEMI											{$$ = create_global($1, NULL, NULL)}
+globals		: decla EQUAL expr SEMI									{$$ = create_global($1, $3)}
+			| decla SEMI											{$$ = create_global($1, NULL)}
 			;
 
 //t_type *t, char *name, t_param_dec *p, t_stmt *stmts, char is_ptype
 func		: VAR COLON FUNC func_type OPEN_PARENT param_dec CLOSE_PARENT EQUAL OPEN_BRACKET multi_stmt CLOSE_BRACKET
 			{$$ = create_func($4, $1, $6, $10, 0)}
 			| VAR COLON FUNC func_type OPEN_PARENT CLOSE_PARENT SEMI
-			{$$ = create_func($4, $1, NULL, NULL, 0)}
+			{$$ = create_func($4, $1, NULL, NULL, 1)}
 			| VAR COLON FUNC func_type OPEN_PARENT CLOSE_PARENT EQUAL OPEN_BRACKET multi_stmt CLOSE_BRACKET
 			{$$ = create_func($4, $1, NULL, $9, 0)}
 			| VAR COLON FUNC func_type OPEN_PARENT param_dec CLOSE_PARENT EQUAL OPEN_BRACKET CLOSE_BRACKET
@@ -160,8 +157,6 @@ func		: VAR COLON FUNC func_type OPEN_PARENT param_dec CLOSE_PARENT EQUAL OPEN_B
 /* e_stmt k, t_dec *d, t_expr *ie, t_expr *e, t_comma_sep *p,t_expr *ne, t_stmt *b, t_stmt *eb, t_stmt *n */
 multi_stmt	: stmt
 			{$$ = $1}
-			| COMMENT
-			{$$ = create_stmt(STMT_COMMENT, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, $1)}
 			| COMMENT multi_stmt
 			{$$ = create_stmt(STMT_COMMENT, NULL, NULL, NULL, NULL, NULL, NULL, NULL, $2, $1)}
 			| multi_stmt multi_stmt
@@ -230,15 +225,16 @@ value		: assnable		{$$ = $1}
 			| nonassnble	{$$ = $1}
 			;
 
-assnable	: VAR				{$$ = create_value(VAL_VAR, $1, NULL, 0, -1, -1, NULL);}
-			| VAR arr_deref		{$$ = create_value(VAL_ARR, $1, NULL, 0, -1, -1, $2);}
+assnable	: VAR				{$$ = create_value(VAL_VAR, $1, NULL, 0, -1, -1, NULL, NULL);}
+			| VAR arr_deref		{$$ = create_value(VAL_ARR, $1, NULL, 0, -1, -1, $2, NULL);}
 			;
 
-nonassnble	: NUMBER			{$$ = create_value(VAL_INT, NULL, NULL, $1, -1, -1, NULL);}
-			| CHAR_LITERAL		{$$ = create_value(VAL_CHAR, NULL, NULL, 0, $1, -1, NULL);}
-			| TRUE				{$$ = create_value(VAL_BOOL, NULL, NULL, 0, -1, 1, NULL);}
-			| FALSE				{$$ = create_value(VAL_BOOL, NULL, NULL, 0, -1, 0, NULL);}
-			| STRING_LITERAL	{$$ = create_value(VAL_STR_LIT, NULL, $1, 0, -1, -1, NULL);}
+nonassnble	: NUMBER			{$$ = create_value(VAL_INT, NULL, NULL, $1, 0, -1, NULL, NULL);}
+			| CHAR_LITERAL		{$$ = create_value(VAL_CHAR, NULL, NULL, 0, $1, -1, NULL, NULL);}
+			| TRUE				{$$ = create_value(VAL_BOOL, NULL, NULL, 0, 0, 1, NULL, NULL);}
+			| FALSE				{$$ = create_value(VAL_BOOL, NULL, NULL, 0, 0, 0, NULL, NULL);}
+			| STRING_LITERAL	{$$ = create_value(VAL_STR_LIT, NULL, $1, 0, 0, -1, NULL, NULL);}
+			| arr_literal		{$$ = create_value(VAL_ARR_LIT, NULL, NULL, 0, 0, -1, NULL, $1);}
 
 op			: PLUS			{$$ = OP_PLUS}
 			| MINUS			{$$ = OP_MINUS}
@@ -298,15 +294,9 @@ param_input	: expr						{$$ = create_expr(EXPR_FCNT_CALL, $1, NULL, NULL, NULL, 
 comma_sep	: expr					{$$ = create_comma_sep_item($1, NULL)}
 			| expr COMMA comma_sep	{$$ = create_comma_sep_item($1, $3)}
 
-// NOT IMPLIMENTED
-comma_sep_ar: arr_literal						{$$ = NULL}
-			| arr_literal COMMA comma_sep_ar	{$$ = NULL}
-
 arr_literal	: OPEN_BRACKET CLOSE_BRACKET				{$$ = NULL}
-			| OPEN_BRACKET comma_sep CLOSE_BRACKET		{$$ = NULL}
-			| OPEN_BRACKET comma_sep_ar CLOSE_BRACKET	{$$ = NULL}
+			| OPEN_BRACKET comma_sep CLOSE_BRACKET		{$$ = $2}
 			;
-// PLS FIXY
 
 decla		: VAR COLON type	{$$ = create_dec($3, $1)}
 			;

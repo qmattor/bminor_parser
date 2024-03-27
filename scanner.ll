@@ -6,10 +6,11 @@
 	#include "parser.tab.h"
 	#include <stdlib.h>
 	#include "libft/libft.h"
-	void comment();
+	char *comment();
 %}
 
 %%
+"/*"						{yylval.str_lit = comment();return(COMMENT);}
 ":"							return(COLON);
 "integer"					return(INTEG);
 "boolean"					return(BOOL);
@@ -29,8 +30,7 @@
 "return"					return(RETN);
 [a-zA-Z_][a-zA-Z_0-9]*		{yylval.str_lit = ft_strdup(yytext); return(VAR);}
 [+-]?[0-9]+					{yylval.int_lit = atoi(yytext); return(NUMBER);}
-"/*".*"*/"					{yylval.str_lit = ft_strdup(yytext);return(COMMENT);}
-"//".*\n					return(COMMENT);
+"//".*						{yylval.str_lit = ft_strdup(yytext); return(COMMENT);}
 "!="						return(NEQUAL);
 "=="						return(EQUALEQUAL);
 "<="						return(LTEQUAL);
@@ -57,22 +57,48 @@
 "^"							return(EXP);
 "%"							return(MOD);
 ["]([^\\^"]|\\.){0,255}["]	{yylval.str_lit = ft_strdup(yytext); return(STRING_LITERAL);}
-[']([^\\]|\\.)[']			{yylval.char_lit = yytext[0]; return(CHAR_LITERAL);}
+[']([^\\]|\\.)[']			{yylval.char_lit = yytext[1]; return(CHAR_LITERAL);}
 ","							return(COMMA);
 [ \t\n]						;
 .							return(JUNK);
 %%
 int yywrap(void) {return 1;}
-/* void comment (){
-	printf("in comment\n");
+
+typedef struct s_ll {
+	char c;
+	struct s_ll *next;} t_ll;
+
+int size(t_ll *head) {
+	if (head) return size(head->next) + 1;
+	return 0;
+}
+
+char *comment () {
 	char c = 'a';
-	// char *str = ft_strnew(0);
-	// char *tmp = str;
-	while (c != '/' && c != 0) {
-		while (c != '*' && c != 0){
-			c = input();
+	t_ll *head = malloc(sizeof(t_ll));
+	t_ll *tmp = head;
+	tmp->c = '/';
+	tmp = tmp->next = malloc(sizeof(t_ll));
+	tmp->c = '*';
+	tmp = tmp->next = malloc(sizeof(t_ll));
+	while (c != '/' && c) {
+		while (c != '*' && c){
+			tmp->c = c = input();
+			tmp->next = malloc(sizeof(t_ll));
+			tmp = tmp->next;
 		}
-		c = input();
+		tmp->c = c = input();
+		tmp->next = malloc(sizeof(t_ll));
+		tmp = tmp->next;
+		tmp->next = NULL;
 	}
-	// yytext = str; 
-} */
+	char *str = ft_strnew(size(head));
+	for(int x = 0; head != NULL; x++)
+	{
+		tmp = head;
+		str[x] = head->c;
+		head = head->next;
+		free(tmp);
+	}
+	return str;
+}
